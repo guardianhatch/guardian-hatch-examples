@@ -1,0 +1,10 @@
+# The cutscene files come from itch.io and must not be committed
+# (their license does not allow public repositories).
+hatch_rooster*.html
+*.zip
+
+# Local tooling
+node_modules/
+dist/
+.DS_Store
+Thumbs.db

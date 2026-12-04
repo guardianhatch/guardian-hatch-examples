@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Hatch Lite - host page example</title>
+<!--
+  Host page example for Guardian Hatch Lite.
+
+  1. Download Guardian Hatch Lite (free, no account): https://guardianhatch.itch.io/guardian-hatch-lite
+  2. Copy hatch_rooster_lite.html into this folder, next to this file.
+  3. Serve the folder with any static web server, for example:  python -m http.server 8000
+  4. Open http://localhost:8000/index.html
+
+  Example code: MIT License (see LICENSE in the top folder of these examples).
+  hatch_rooster_lite.html is not part of these examples and has its own license.
+-->
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #14110f; color: #f3ead8; font: 15px/1.4 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .overlay { position: absolute; inset: 0; display: grid; place-items: center; }
+  .overlay[hidden] { display: none; }
+  #loading { color: #b9ad98; pointer-events: none; }
+  #result { background: rgba(10, 8, 6, .72); }
+  .card { background: #2a211a; border: 2px solid #f2c94c; border-radius: 14px; padding: 18px 24px; text-align: center; min-width: 220px; }
+  .card b { display: block; font-size: 22px; margin-bottom: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  button { font: 600 14px system-ui, sans-serif; color: #fff3d6; background: #3a2a1a; border: 1px solid #f2c94c; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  pre { background: #0b0a09; border-radius: 8px; padding: 10px; height: 180px; overflow: auto; font-size: 12px; margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="stage">
+    <!-- ui=0 hides the demo buttons, autoplay=0 waits for hatch:play -->
+    <iframe id="hatch" src="hatch_rooster_lite.html?ui=0&autoplay=0" title="Hatch cutscene"></iframe>
+    <div class="overlay" id="loading">Loading ...</div>
+    <div class="overlay" id="result" hidden>
+      <div class="card"><b id="resultTitle">Result</b><span id="resultText"></span>
+        <div class="row" style="justify-content:center"><button id="close">Close</button></div></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <button data-grade="junk" disabled>Dud</button>
+    <button data-grade="common" disabled>Common</button>
+    <button data-grade="rare" disabled>Rare (plays Common in Lite)</button>
+    <button id="skip" disabled>Skip</button>
+  </div>
+  <pre id="log"></pre>
+</main>
+
+<script>
+  const frame = document.getElementById('hatch');
+  const logEl = document.getElementById('log');
+  const loading = document.getElementById('loading');
+  const result = document.getElementById('result');
+  const NAMES = { junk: 'Dud', common: 'Common', rare: 'Rare', legend: 'Legendary', mythic: 'Mythic' };
+
+  function log(line) {
+    console.log('[host] ' + line);
+    logEl.textContent += line + '\n';
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function send(msg) {
+    log('> ' + JSON.stringify(msg));
+    frame.contentWindow.postMessage(msg, '*');
+  }
+
+  // Add the listener before the iframe finishes loading, so hatch:ready is not missed.
+  window.addEventListener('message', e => {
+    if (e.source !== frame.contentWindow) return;          // only messages from our iframe
+    const m = e.data;
+    if (!m || typeof m !== 'object' || typeof m.type !== 'string') return;
+
+    if (m.type === 'hatch:ready') {
+      log('< hatch:ready');
+      loading.hidden = true;
+      document.querySelectorAll('button[disabled]').forEach(b => { b.disabled = false; });
+    } else if (m.type === 'hatch:cue') {
+      // Play your own sound here, for example: if (m.cue === 'break') breakSound.play();
+      log('< hatch:cue ' + m.cue + (m.i != null ? ' ' + m.i : '') + '  real=' + m.real);
+    } else if (m.type === 'hatch:end') {
+      log('< hatch:end ' + JSON.stringify(m));
+      document.getElementById('resultTitle').textContent = NAMES[m.grade] || m.grade;
+      document.getElementById('resultText').textContent =
+        m.requested ? '(asked for ' + m.requested + ', not in Lite)' : 'You got a rooster!';
+      result.hidden = false;
+    } else if (m.type === 'hatch:model:ready' || m.type === 'hatch:model:error') {
+      log('< ' + m.type + (m.message ? ' ' + m.message : ''));
+    }
+  });
+
+  document.querySelectorAll('[data-grade]').forEach(b => {
+    b.onclick = () => { result.hidden = true; send({ type: 'hatch:play', grade: b.dataset.grade }); };
+  });
+  document.getElementById('skip').onclick = () => send({ type: 'hatch:skip' });
+  document.getElementById('close').onclick = () => { result.hidden = true; };
+  // The cutscene keeps drawing after the end. On your real result screen, hide or remove the iframe.
+</script>
+</body>
+</html>
