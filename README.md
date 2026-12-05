@@ -110,7 +110,7 @@ export default function Pull() {
 | `requestedLength` | `'tease'`, when you asked for the tease together with a grade that is not in Lite. |
 | `lite` | `true`. |
 
-Grades that are not in Lite still play. If you send `'rare'`, `'legend'` or `'mythic'`, Lite plays Common, prints one line in the console and reports `requested` in the end signal. So you can wire up every tier now.
+Grades that are not in Lite still play. If you send `'rare'`, `'legend'` or `'mythic'`, Lite plays Common, prints one line in the console and reports `requested` in the end signal. So you can wire up every tier now. With the full version's file in place, the same messages play the real Rare and Legendary cutscenes.
 
 ### When do I play my sounds?
 
@@ -189,4 +189,5 @@ Its license does not allow re-uploading or redistributing it. Download it from i
 ## Get it
 
 - Guardian Hatch Lite (free): https://guardianhatch.itch.io/guardian-hatch-lite
+- Guardian Hatch, the paid full version (adds Rare and five Legendary themes with a giant guardian, 8 cutscenes in all, and answers the same messages): https://guardianhatch.itch.io/guardian-hatch
 - Questions and bug reports, about the examples or the cutscene: the comments on the itch.io page.
